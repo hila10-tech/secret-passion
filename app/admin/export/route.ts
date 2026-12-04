@@ -1,6 +1,9 @@
 import { prisma } from "@/lib/prisma";
 import { getAdmin } from "@/lib/auth";
 
+export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+
 const esc = (v: string | number | boolean) => `"${String(v).replace(/"/g, '""')}"`;
 
 export async function GET() {
