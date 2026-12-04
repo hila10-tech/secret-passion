@@ -1,0 +1,84 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Category {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique
+  sortOrder Int       @default(0)
+  products  Product[]
+}
+
+model Product {
+  id          Int            @id @default(autoincrement())
+  name        String
+  description String         @default("")
+  price       Int
+  stock       Int            @default(0)
+  imageUrl    String?
+  hidden      Boolean        @default(false)
+  categoryId  Int
+  category    Category       @relation(fields: [categoryId], references: [id])
+  createdAt   DateTime       @default(now())
+  images      ProductImage[]
+  orderItems  OrderItem[]
+}
+
+model ProductImage {
+  id        Int     @id @default(autoincrement())
+  productId Int
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  url       String
+  sortOrder Int     @default(0)
+}
+
+model Order {
+  id            Int         @id @default(autoincrement())
+  customerName  String
+  phone         String
+  location      String      @default("")
+  note          String      @default("")
+  channel       String      @default("Website")
+  status        String      @default("New")
+  deliveryFee   Int         @default(0)
+  paymentMethod String      @default("M-Pesa")
+  mpesaCode     String      @default("")
+  paid          Boolean     @default(false)
+  stockDeducted Boolean     @default(false)
+  privateNotes  String      @default("")
+  createdAt     DateTime    @default(now())
+  items         OrderItem[]
+}
+
+model OrderItem {
+  id        Int      @id @default(autoincrement())
+  orderId   Int
+  order     Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  productId Int?
+  product   Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  name      String
+  price     Int
+  quantity  Int
+}
+
+model Setting {
+  id             Int    @id @default(1)
+  shopName       String @default("Secret Passion")
+  whatsappMain   String @default("0729894559")
+  whatsappSecond String @default("0703128656")
+  instagram      String @default("williamsbrendah")
+  mpesaTill      String @default("")
+}
+
+model AdminUser {
+  id           Int      @id @default(autoincrement())
+  name         String
+  email        String   @unique
+  passwordHash String
+  createdAt    DateTime @default(now())
+}
