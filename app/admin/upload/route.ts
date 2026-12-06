@@ -1,6 +1,4 @@
-import { mkdir, writeFile } from "fs/promises";
-import path from "path";
-import { randomUUID } from "crypto";
+import { put } from "@vercel/blob";
 import { getAdmin } from "@/lib/auth";
 
 export async function POST(req: Request) {
@@ -14,9 +12,10 @@ export async function POST(req: Request) {
   const buf = Buffer.from(await file.arrayBuffer());
   if (buf[0] !== 0xff || buf[1] !== 0xd8) return Response.json({ error: "Please choose a photo." }, { status: 400 });
 
-  const dir = path.join(process.cwd(), "uploads");
-  const fileName = `${randomUUID()}.jpg`;
-  await mkdir(dir, { recursive: true });
-  await writeFile(path.join(dir, fileName), buf);
-  return Response.json({ url: `/uploads/${fileName}` });
+  const blob = await put(`uploads/${crypto.randomUUID()}.jpg`, buf, {
+    access: "public",
+    contentType: "image/jpeg",
+  });
+
+  return Response.json({ url: blob.url });
 }
