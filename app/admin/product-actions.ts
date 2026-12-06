@@ -8,15 +8,19 @@ import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth";
 
 const UPLOADS = path.join(process.cwd(), "uploads");
-const URL_RE = /^\/uploads\/[a-f0-9-]+\.jpg$/;
+const URL_RE = /^(\/uploads\/[a-f0-9-]+\.jpg|https:\/\/.*\.public\.blob\.vercel-storage\.com\/.*)$/;
 
 function refresh() {
   revalidatePath("/");
   revalidatePath("/admin/products");
 }
-
 async function removeImage(url: string | null | undefined) {
-  if (!url || !URL_RE.test(url)) return;
+  if (!url) return;
+  if (url.startsWith("https://")) {
+    try { const { del } = await import("@vercel/blob"); await del(url); } catch {}
+    return;
+  }
+  if (!URL_RE.test(url)) return;
   try {
     await unlink(path.join(UPLOADS, path.basename(url)));
   } catch {}
